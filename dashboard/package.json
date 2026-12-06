@@ -1,0 +1,9 @@
+{
+  "name": "@saga-ecosystem/dashboard",
+  "version": "1.0.0",
+  "description": "Saga Orchestrator Dashboard - Visual frontend for all microservices",
+  "scripts": {
+    "start": "npx serve -s . -l 3000",
+    "dev": "npx serve -s . -l 3000"
+  }
+}

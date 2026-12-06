@@ -1,4 +1,5 @@
 import { Controller, Post, Body, Get, Param, Inject } from "@nestjs/common";
+import { Pool } from "pg";
 import { CreateOrderUseCase } from "../../application/use-cases/create-order.use-case";
 import { OrderRepository } from "../../domain/repositories/order-repository";
 
@@ -15,7 +16,8 @@ interface CreateOrderDto {
 export class OrderController {
   constructor(
     private readonly createOrder: CreateOrderUseCase,
-    @Inject("OrderRepository") private readonly orderRepo: OrderRepository
+    @Inject("OrderRepository") private readonly orderRepo: OrderRepository,
+    @Inject("DATABASE_POOL") private readonly pool: Pool
   ) {}
 
   @Post()
@@ -44,5 +46,41 @@ export class OrderController {
       })),
       totalAmount: order.totalAmount.amount,
     };
+  }
+
+  @Get("all")
+  async listAll() {
+    const result = await this.pool.query(
+      "SELECT id, customer_id, status, total_amount, created_at FROM orders ORDER BY created_at DESC LIMIT 50"
+    );
+    return result.rows.map((r) => ({
+      id: r.id,
+      customerId: r.customer_id,
+      status: r.status,
+      totalAmount: parseFloat(r.total_amount),
+      createdAt: r.created_at,
+    }));
+  }
+
+  @Get("outbox")
+  async getOutbox() {
+    const result = await this.pool.query(
+      "SELECT id, aggregate_type, aggregate_id, event_type, payload, created_at, published_at, retry_count FROM outbox_messages ORDER BY created_at DESC LIMIT 50"
+    );
+    return result.rows.map((r) => ({
+      id: r.id,
+      aggregateType: r.aggregate_type,
+      aggregateId: r.aggregate_id,
+      eventType: r.event_type,
+      payload: r.payload,
+      createdAt: r.created_at,
+      publishedAt: r.published_at,
+      retryCount: r.retry_count,
+    }));
+  }
+
+  @Get("health")
+  health() {
+    return { service: "order-service", status: "up" };
   }
 }

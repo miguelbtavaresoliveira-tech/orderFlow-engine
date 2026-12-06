@@ -1,6 +1,7 @@
 import { Module, OnModuleInit } from "@nestjs/common";
 import { Pool } from "pg";
 import { SagaOrchestratorService } from "./application/saga-orchestrator.service";
+import { SagaController } from "./infrastructure/http/saga.controller";
 
 const databaseProvider = {
   provide: "DATABASE_POOL",
@@ -15,6 +16,7 @@ const databaseProvider = {
 };
 
 @Module({
+  controllers: [SagaController],
   providers: [databaseProvider, SagaOrchestratorService],
 })
 export class SagaModule implements OnModuleInit {

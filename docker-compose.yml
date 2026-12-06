@@ -136,5 +136,20 @@ services:
       rabbitmq:
         condition: service_healthy
 
+  # ========================
+  # DASHBOARD
+  # ========================
+  dashboard:
+    image: nginx:alpine
+    ports:
+      - "3000:80"
+    volumes:
+      - ./dashboard:/usr/share/nginx/html:ro
+    depends_on:
+      - order-service
+      - payment-service
+      - inventory-service
+      - saga-orchestrator
+
 volumes:
   postgres_data:

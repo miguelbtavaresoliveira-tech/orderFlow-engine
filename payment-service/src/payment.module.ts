@@ -1,10 +1,11 @@
-import { Module, Global, OnModuleInit } from "@nestjs/common";
+import { Module, OnModuleInit } from "@nestjs/common";
 import { Pool } from "pg";
 import { ProcessPaymentUseCase } from "./application/use-cases/process-payment.use-case";
 import { PostgresPaymentRepository } from "./infrastructure/database/repositories/postgres-payment.repository";
 import { PostgresOutboxRepository } from "./infrastructure/outbox/postgres-outbox.repository";
 import { PostgresIdempotencyStore } from "./infrastructure/database/repositories/postgres-idempotency.store";
 import { RabbitMQConsumer } from "./infrastructure/messaging/rabbitmq.consumer";
+import { PaymentController } from "./infrastructure/http/payment.controller";
 
 const databaseProvider = {
   provide: "DATABASE_POOL",
@@ -19,6 +20,7 @@ const databaseProvider = {
 };
 
 @Module({
+  controllers: [PaymentController],
   providers: [
     databaseProvider,
     ProcessPaymentUseCase,

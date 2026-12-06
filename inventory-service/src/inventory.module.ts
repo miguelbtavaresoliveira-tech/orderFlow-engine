@@ -5,6 +5,7 @@ import { PostgresStockRepository } from "./infrastructure/database/repositories/
 import { PostgresOutboxRepository } from "./infrastructure/outbox/postgres-outbox.repository";
 import { PostgresIdempotencyStore } from "./infrastructure/database/repositories/postgres-idempotency.store";
 import { RabbitMQConsumer } from "./infrastructure/messaging/rabbitmq.consumer";
+import { InventoryController } from "./infrastructure/http/inventory.controller";
 
 const databaseProvider = {
   provide: "DATABASE_POOL",
@@ -19,6 +20,7 @@ const databaseProvider = {
 };
 
 @Module({
+  controllers: [InventoryController],
   providers: [
     databaseProvider,
     ReserveStockUseCase,

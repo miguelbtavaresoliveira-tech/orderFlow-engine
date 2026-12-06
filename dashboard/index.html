@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saga Orchestrator Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <h1>Saga Orchestrator</h1>
+      <span class="subtitle">Distributed Transaction Dashboard</span>
+    </div>
+    <div class="header-right">
+      <div class="service-status" id="service-status"></div>
+    </div>
+  </header>
+
+  <nav>
+    <button class="nav-btn active" data-tab="orders">Orders</button>
+    <button class="nav-btn" data-tab="payments">Payments</button>
+    <button class="nav-btn" data-tab="inventory">Inventory</button>
+    <button class="nav-btn" data-tab="sagas">Saga Monitor</button>
+    <button class="nav-btn" data-tab="outbox">Outbox</button>
+    <button class="nav-btn" data-tab="architecture">Architecture</button>
+  </nav>
+
+  <main>
+    <!-- ORDERS TAB -->
+    <section id="tab-orders" class="tab-content active">
+      <div class="panel">
+        <h2>Create Order</h2>
+        <form id="create-order-form" class="form-row">
+          <input type="text" id="order-customer" placeholder="Customer ID" required />
+          <input type="text" id="order-product" placeholder="Product ID" required />
+          <input type="number" id="order-qty" placeholder="Quantity" min="1" value="1" required />
+          <input type="number" id="order-price" placeholder="Unit Price" min="0.01" step="0.01" required />
+          <button type="submit" class="btn btn-primary">Create Order</button>
+        </form>
+        <div id="order-result" class="result-msg"></div>
+      </div>
+      <div class="panel">
+        <h2>Recent Orders</h2>
+        <button class="btn btn-sm" onclick="loadOrders()">Refresh</button>
+        <table id="orders-table">
+          <thead>
+            <tr>
+              <th>ID</th><th>Customer</th><th>Status</th><th>Total</th><th>Created</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p class="empty-msg" id="orders-empty">No orders found</p>
+      </div>
+    </section>
+
+    <!-- PAYMENTS TAB -->
+    <section id="tab-payments" class="tab-content">
+      <div class="panel">
+        <h2>Payments</h2>
+        <button class="btn btn-sm" onclick="loadPayments()">Refresh</button>
+        <table id="payments-table">
+          <thead>
+            <tr>
+              <th>ID</th><th>Order ID</th><th>Amount</th><th>Status</th><th>Transaction ID</th><th>Created</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p class="empty-msg" id="payments-empty">No payments found</p>
+      </div>
+    </section>
+
+    <!-- INVENTORY TAB -->
+    <section id="tab-inventory" class="tab-content">
+      <div class="panel">
+        <h2>Product Stock</h2>
+        <button class="btn btn-sm" onclick="loadStock()">Refresh</button>
+        <table id="stock-table">
+          <thead>
+            <tr>
+              <th>Product ID</th><th>Available</th><th>Reserved</th><th>Last Updated</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p class="empty-msg" id="stock-empty">No stock records found</p>
+      </div>
+      <div class="panel">
+        <h2>Recent Reservations</h2>
+        <button class="btn btn-sm" onclick="loadReservations()">Refresh</button>
+        <table id="reservations-table">
+          <thead>
+            <tr>
+              <th>ID</th><th>Order ID</th><th>Product</th><th>Quantity</th><th>Status</th><th>Created</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p class="empty-msg" id="reservations-empty">No reservations found</p>
+      </div>
+    </section>
+
+    <!-- SAGAS TAB -->
+    <section id="tab-sagas" class="tab-content">
+      <div class="panel">
+        <h2>Saga Instances</h2>
+        <button class="btn btn-sm" onclick="loadSagas()">Refresh</button>
+        <div id="sagas-list"></div>
+        <p class="empty-msg" id="sagas-empty">No saga instances found</p>
+      </div>
+      <div class="panel">
+        <h2>Processed Events</h2>
+        <button class="btn btn-sm" onclick="loadProcessedEvents()">Refresh</button>
+        <table id="events-table">
+          <thead>
+            <tr>
+              <th>Event ID</th><th>Event Type</th><th>Processed At</th><th>Result</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p class="empty-msg" id="events-empty">No processed events found</p>
+      </div>
+    </section>
+
+    <!-- OUTBOX TAB -->
+    <section id="tab-outbox" class="tab-content">
+      <div class="outbox-grid">
+        <div class="panel">
+          <h2>Order Service Outbox</h2>
+          <button class="btn btn-sm" onclick="loadOutbox('order')">Refresh</button>
+          <table class="outbox-table" id="outbox-order-table">
+            <thead>
+              <tr><th>ID</th><th>Event Type</th><th>Status</th><th>Created</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p class="empty-msg" id="outbox-order-empty">Empty</p>
+        </div>
+        <div class="panel">
+          <h2>Payment Service Outbox</h2>
+          <button class="btn btn-sm" onclick="loadOutbox('payment')">Refresh</button>
+          <table class="outbox-table" id="outbox-payment-table">
+            <thead>
+              <tr><th>ID</th><th>Event Type</th><th>Status</th><th>Created</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p class="empty-msg" id="outbox-payment-empty">Empty</p>
+        </div>
+        <div class="panel">
+          <h2>Inventory Service Outbox</h2>
+          <button class="btn btn-sm" onclick="loadOutbox('inventory')">Refresh</button>
+          <table class="outbox-table" id="outbox-inventory-table">
+            <thead>
+              <tr><th>ID</th><th>Event Type</th><th>Status</th><th>Created</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p class="empty-msg" id="outbox-inventory-empty">Empty</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHITECTURE TAB -->
+    <section id="tab-architecture" class="tab-content">
+      <div class="panel">
+        <h2>Saga Orchestration Flow</h2>
+        <div class="arch-diagram" id="saga-flow">
+          <div class="flow-row">
+            <div class="flow-node client">Client</div>
+            <div class="flow-arrow">POST /orders</div>
+            <div class="flow-node service order">Order Service<br/><small>:3001</small></div>
+          </div>
+          <div class="flow-connector down"></div>
+          <div class="flow-row">
+            <div class="flow-node service order">Order Service</div>
+            <div class="flow-arrow">order.created event<br/><small>via Outbox + RabbitMQ</small></div>
+            <div class="flow-node service saga">Saga Orchestrator<br/><small>:3004</small></div>
+          </div>
+          <div class="flow-connector down"></div>
+          <div class="saga-steps">
+            <h3>Saga Steps (Sequential)</h3>
+            <div class="step-flow">
+              <div class="step-box step-1">
+                <div class="step-num">1</div>
+                <strong>RESERVE_STOCK</strong>
+                <p>Command &rarr; Inventory Service</p>
+                <small>Wait: stock_reserved / stock_reservation_failed</small>
+              </div>
+              <div class="step-arrow">&rarr;</div>
+              <div class="step-box step-2">
+                <div class="step-num">2</div>
+                <strong>PROCESS_PAYMENT</strong>
+                <p>Command &rarr; Payment Service</p>
+                <small>Wait: payment_approved / payment_rejected</small>
+              </div>
+              <div class="step-arrow">&rarr;</div>
+              <div class="step-box step-3">
+                <div class="step-num">3</div>
+                <strong>CONFIRM_ORDER</strong>
+                <p>Command &rarr; Order Service</p>
+                <small>Order status &rarr; COMPLETED</small>
+              </div>
+            </div>
+            <div class="compensation-note">
+              On failure at any step, compensating commands run in reverse order
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Transactional Outbox Pattern</h2>
+        <div class="arch-diagram">
+          <div class="outbox-flow">
+            <div class="outbox-step">
+              <div class="outbox-icon">1</div>
+              <div class="outbox-desc">
+                <strong>Atomic Write</strong>
+                <p>Service writes domain data + outbox_messages row in a single DB transaction. Ensures no event is lost even if the service crashes.</p>
+              </div>
+            </div>
+            <div class="outbox-step">
+              <div class="outbox-icon">2</div>
+              <div class="outbox-desc">
+                <strong>Outbox Relay Polls</strong>
+                <p>The outbox-relay service polls each database for <code>status = 'pending'</code> messages at regular intervals.</p>
+              </div>
+            </div>
+            <div class="outbox-step">
+              <div class="outbox-icon">3</div>
+              <div class="outbox-desc">
+                <strong>Publish to RabbitMQ</strong>
+                <p>Messages are published to the <code>saga.events</code> topic exchange with the event type as routing key.</p>
+              </div>
+            </div>
+            <div class="outbox-step">
+              <div class="outbox-icon">4</div>
+              <div class="outbox-desc">
+                <strong>Mark Published</strong>
+                <p>Once the broker acknowledges, the outbox row is updated to <code>status = 'published'</code>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Eventual Consistency Model</h2>
+        <div class="arch-diagram">
+          <div class="consistency-grid">
+            <div class="consistency-card">
+              <h3>Per-Service Database</h3>
+              <p>Each service owns its data exclusively. No shared tables. <strong>order_db</strong>, <strong>payment_db</strong>, <strong>inventory_db</strong>, <strong>saga_db</strong> are all separate PostgreSQL databases.</p>
+            </div>
+            <div class="consistency-card">
+              <h3>No Distributed Transactions</h3>
+              <p>Instead of 2PC (Two-Phase Commit), the system uses the <strong>Saga pattern</strong> to coordinate across services. Each step is a local transaction.</p>
+            </div>
+            <div class="consistency-card">
+              <h3>Idempotency</h3>
+              <p>Every consumer uses a <code>processed_events</code> table with <code>withIdempotency(eventId, handler)</code> to ensure exactly-once processing even with at-least-once delivery.</p>
+            </div>
+            <div class="consistency-card">
+              <h3>Compensation</h3>
+              <p>On failure, the saga orchestrator sends compensating commands in reverse: release stock, refund payment. The system converges to a consistent state.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Messaging Topology (RabbitMQ)</h2>
+        <div class="arch-diagram">
+          <div class="messaging-diagram">
+            <div class="exchange-box">
+              <strong>saga.commands</strong>
+              <small>Topic Exchange</small>
+              <div class="routing-keys">
+                <span class="rk">saga.command.reserve_stock</span>
+                <span class="rk">saga.command.process_payment</span>
+                <span class="rk">saga.command.confirm_order</span>
+                <span class="rk">saga.command.release_stock</span>
+                <span class="rk">saga.command.refund_payment</span>
+                <span class="rk">saga.command.reject_order</span>
+              </div>
+            </div>
+            <div class="exchange-arrow">&darr; routes by key &darr;</div>
+            <div class="queues-row">
+              <div class="queue-box order">
+                <strong>order-commands</strong>
+                <small>confirm_order, reject_order</small>
+              </div>
+              <div class="queue-box payment">
+                <strong>payment-commands</strong>
+                <small>process_payment, refund_payment</small>
+              </div>
+              <div class="queue-box inventory">
+                <strong>inventory-commands</strong>
+                <small>reserve_stock, release_stock</small>
+              </div>
+            </div>
+          </div>
+          <div class="messaging-diagram" style="margin-top: 2rem;">
+            <div class="exchange-box events">
+              <strong>saga.events</strong>
+              <small>Topic Exchange</small>
+              <div class="routing-keys">
+                <span class="rk">order.created</span>
+                <span class="rk">inventory.stock_reserved</span>
+                <span class="rk">payment.approved</span>
+                <span class="rk">order.completed</span>
+                <span class="rk">+ failure events</span>
+              </div>
+            </div>
+            <div class="exchange-arrow">&darr; consumed by &darr;</div>
+            <div class="queues-row">
+              <div class="queue-box saga">
+                <strong>saga-events</strong>
+                <small>Saga Orchestrator listens for all domain events to advance or compensate steps</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Service Architecture</h2>
+        <div class="arch-diagram">
+          <div class="service-arch-grid">
+            <div class="service-arch-card">
+              <h3>Order Service <span class="port">:3001</span></h3>
+              <ul>
+                <li>Domain: Order aggregate (DDD)</li>
+                <li>DB: order_db (orders, outbox_messages, processed_events)</li>
+                <li>Consumes: confirm_order, reject_order commands</li>
+                <li>Produces: order.created, order.completed, order.rejected</li>
+              </ul>
+            </div>
+            <div class="service-arch-card">
+              <h3>Payment Service <span class="port">:3002</span></h3>
+              <ul>
+                <li>Domain: Payment aggregate (simulated gateway)</li>
+                <li>DB: payment_db (payments, outbox_messages, processed_events)</li>
+                <li>Consumes: process_payment, refund_payment commands</li>
+                <li>Produces: payment.approved, payment.rejected, payment.refunded</li>
+                <li>Rule: approves if amount &lt; 10,000</li>
+              </ul>
+            </div>
+            <div class="service-arch-card">
+              <h3>Inventory Service <span class="port">:3003</span></h3>
+              <ul>
+                <li>Domain: StockReservation aggregate</li>
+                <li>DB: inventory_db (product_stock, reservations, outbox_messages, processed_events)</li>
+                <li>Consumes: reserve_stock, release_stock commands</li>
+                <li>Produces: stock_reserved, stock_reservation_failed, stock_released</li>
+                <li>Uses SELECT FOR UPDATE to prevent race conditions</li>
+              </ul>
+            </div>
+            <div class="service-arch-card">
+              <h3>Saga Orchestrator <span class="port">:3004</span></h3>
+              <ul>
+                <li>Stateful orchestrator with step definitions</li>
+                <li>DB: saga_db (saga_instances, processed_events)</li>
+                <li>Listens to all domain events</li>
+                <li>Sends commands through saga.commands exchange</li>
+                <li>Manages compensation on failure</li>
+              </ul>
+            </div>
+            <div class="service-arch-card full-width">
+              <h3>Outbox Relay</h3>
+              <ul>
+                <li>Standalone process (no NestJS)</li>
+                <li>Polls order_db, payment_db, inventory_db for pending outbox messages</li>
+                <li>Publishes to RabbitMQ saga.events exchange</li>
+                <li>Marks messages as published after broker ACK</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
