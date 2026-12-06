@@ -1,0 +1,15 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package.json package-lock.json* tsconfig.base.json ./
+COPY shared-kernel ./shared-kernel
+COPY outbox-relay ./outbox-relay
+
+RUN npm install --workspace=shared-kernel --workspace=outbox-relay
+RUN npm run build --workspace=shared-kernel
+RUN npm run build --workspace=outbox-relay
+
+WORKDIR /app/outbox-relay
+
+CMD ["node", "dist/index.js"]

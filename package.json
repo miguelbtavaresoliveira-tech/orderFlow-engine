@@ -5,7 +5,14 @@
   "author": "",
   "private": true,
   "license": "UNLICENSED",
-  "type": "module",
+  "workspaces": [
+    "shared-kernel",
+    "order-service",
+    "payment-service",
+    "inventory-service",
+    "saga-orchestrator",
+    "outbox-relay"
+  ],
   "scripts": {
     "build": "nest build",
     "deploy": "nest deploy",

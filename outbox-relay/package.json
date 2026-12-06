@@ -1,0 +1,20 @@
+{
+  "name": "@saga-ecosystem/outbox-relay",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "tsc",
+    "dev": "ts-node-dev --respawn src/index.ts",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@saga-ecosystem/shared-kernel": "*",
+    "pg": "^8.11.0",
+    "amqplib": "^0.10.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.0",
+    "ts-node-dev": "^2.0.0",
+    "@types/pg": "^8.10.0",
+    "@types/amqplib": "^0.10.0"
+  }
+}

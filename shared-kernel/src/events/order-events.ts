@@ -3,7 +3,7 @@ export const OrderEventTypes = {
     ORDER_CONFIRMED: "order.confirmed",
     ORDER_CANCELLED: "order.cancelled",
     ORDER_PAYMENT_FAILED: "order.payment_failed",
-    OORDER_COMPLETED: "order.completed",
+    ORDER_COMPLETED: "order.completed",
 } as const;
 
 export interface OrderCreatedPayload {

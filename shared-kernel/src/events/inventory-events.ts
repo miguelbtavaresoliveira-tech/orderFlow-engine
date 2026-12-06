@@ -2,7 +2,7 @@
 export const InventoryEventTypes = {
     STOCK_RESERVED: "inventory.stock_reserved",
     STOCK_RESERVATION_FAILED: "inventory.stock_reservation_failed",
-    STOCK_RELEASED: "inventory.stock_reeleased",
+    STOCK_RELEASED: "inventory.stock_released",
     STOCK_CONFIRMED:  "inventory.stock_confirmed",
 } as const;
 

@@ -1,10 +1,10 @@
 
 export const PaymentEventTypes = {
-    PAYMENT_REQUESTED: "paymennt.requested",
-    PAYMENT_APPROVED: "paymennt.approved",
-    PAYMENT_REJECTED: "paymennt.rejected",
-    PAYMENT_REFUNDED: "paymennt.refunded",
-}  as const;
+    PAYMENT_REQUESTED: "payment.requested",
+    PAYMENT_APPROVED: "payment.approved",
+    PAYMENT_REJECTED: "payment.rejected",
+    PAYMENT_REFUNDED: "payment.refunded",
+} as const;
 
 export interface PaymentRequestedPayload {
     paymentId: string;
@@ -28,5 +28,5 @@ export interface PaymentRejectedPayload {
 export interface PaymentRefundedPayload {
     paymentId: string;
     orderId: string;
-    refundTransationId: string;
+    refundTransactionId: string;
 }
